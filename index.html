@@ -326,27 +326,28 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
 
-        // IMPORTANT: Replace this entire firebaseConfig object with the one you copied from your Firebase project.
-        // It must contain your unique API key, project ID, and other details.
+        // Your web app's Firebase configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyDKcxtqSFHpzdnYJeHHYehLWsLBMg6LEm0",
-  authDomain: "masar-testing-dashboard-7f2d1.firebaseapp.com",
-  projectId: "masar-testing-dashboard-7f2d1",
-  storageBucket: "masar-testing-dashboard-7f2d1.firebasestorage.app",
-  messagingSenderId: "5843633808",
-  appId: "1:5843633808:web:5da9187e947820633a3a15"
+            apiKey: "AIzaSyB-HhSZgFNqBxoik_IY3zDljSVaFKelV0s",
+            authDomain: "masar-dashboard-6b39d.firebaseapp.com",
+            projectId: "masar-dashboard-6b39d",
+            storageBucket: "masar-dashboard-6b39d.firebasestorage.app",
+            messagingSenderId: "242169334183",
+            appId: "1:242169334183:web:08cbb3f8d5ceff55768e82",
+            measurementId: "G-K8TRBGV6QE"
         };
         
         // This is a placeholder for the app ID in the original environment.
-        // It's still needed to build the public collection path.
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId;
 
         let db;
         let auth;
+        let analytics;
         let currentUserId = null;
         let currentUserName = '';
         let unsubscribeStories = null;
@@ -412,11 +413,12 @@
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
+                analytics = getAnalytics(app);
                 onAuthStateChanged(auth, async (user) => {
                     if (user) {
                         currentUserId = user.uid;
-                        currentUserName = `Anonymous User: ${currentUserId.substring(0, 8)}`;
-                        userInfo.textContent = `User ID: ${currentUserId.substring(0, 8)}...`;
+                        currentUserName = user.email || `Anonymous User`;
+                        userInfo.textContent = user.email ? `Logged in as: ${user.email}` : `User ID: ${currentUserId.substring(0, 8)}...`;
                         loadingScreen.classList.add('hidden');
                         content.classList.remove('hidden');
                         showView('view-dashboard');
@@ -733,8 +735,14 @@
         addStoryEntBtn.addEventListener('click', () => showStoryModal('Entrepreneurship'));
         addStoryGHSBtn.addEventListener('click', () => showStoryModal('Golden Handshake'));
         addRiskBtn.addEventListener('click', showRiskModal);
-        closeStoryModalBtn.addEventListener('click', () => storyModal.classList.add('hidden'));
-        closeRiskModalBtn.addEventListener('click', () => riskModal.classList.add('hidden'));
+        closeStoryModalBtn.addEventListener('click', () => {
+            storyModal.classList.add('hidden');
+            storyForm.reset();
+        });
+        closeRiskModalBtn.addEventListener('click', () => {
+            riskModal.classList.add('hidden');
+            riskForm.reset();
+        });
         confirmCancelBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
 
         document.addEventListener('click', async (e) => {
@@ -859,7 +867,7 @@
                     await setDoc(docRef, storyData, { merge: true });
                     message = `${actionUser} edited story: ${storyData.storyId} (${storyData.storyName})`;
                 } else {
-                    const docRef = await addDoc(collection(db, `/artifacts/${appId}/public/data/stories`), storyData);
+                    await addDoc(collection(db, `/artifacts/${appId}/public/data/stories`), storyData);
                     message = `${actionUser} added new story: ${storyData.storyId} (${storyData.storyName})`;
                 }
             } catch (error) {
@@ -896,7 +904,7 @@
                     await setDoc(docRef, riskData, { merge: true });
                     message = `${actionUser} updated risk: ${riskData.description.substring(0, 20)}...`;
                 } else {
-                    const docRef = await addDoc(collection(db, `/artifacts/${appId}/public/data/risks`), riskData);
+                    await addDoc(collection(db, `/artifacts/${appId}/public/data/risks`), riskData);
                     message = `${actionUser} added new risk: ${riskData.description.substring(0, 20)}...`;
                 }
             } catch (error) {
@@ -933,4 +941,3 @@
     </script>
 </body>
 </html>
-
