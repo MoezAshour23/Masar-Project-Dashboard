@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-inter text-gray-800 antialiased">
+    <div class="min-h-screen flex flex-col">
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-indigo-600 tracking-tight">Masar Project Dashboard</h1>
+                <div class="flex items-center space-x-4">
+                    <span id="user-info" class="text-sm text-gray-500 hidden sm:block"></span>
+                    <nav class="flex space-x-2 sm:space-x-4">
+                        <button id="nav-dashboard" class="nav-button bg-indigo-500 text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-indigo-600">Dashboard</button>
+                        <button id="nav-mystories" class="nav-button text-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-gray-100">My Stories</button>
+                        <button id="nav-entrepreneurship" class="nav-button text-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-gray-100">Entrepreneurship</button>
+                        <button id="nav-goldenhandshake" class="nav-button text-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-gray-100">Golden Handshake</button>
+                        <button id="nav-risks" class="nav-button text-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-gray-100">Risk Log</button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div id="loading" class="text-center p-8 text-gray-500 font-medium">Loading dashboard...</div>
+            <div id="content" class="space-y-8 hidden">
+                <div id="view-dashboard" class="view space-y-8">
+                    <section class="flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-gray-700">Key Metrics</h2>
+                        <div class="flex space-x-4">
+                            <button id="export-stories-btn" class="bg-blue-600 text-white rounded-lg px-4 py-2 font-medium transition-colors duration-200 hover:bg-blue-700">Export Stories (CSV)</button>
+                            <button id="export-risks-btn" class="bg-blue-600 text-white rounded-lg px-4 py-2 font-medium transition-colors duration-200 hover:bg-blue-700">Export Risks (CSV)</button>
+                        </div>
+                    </section>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-2xl shadow-lg p-6">
+                            <p class="text-sm font-medium text-gray-500">Total Stories</p>
+                            <p id="kpi-total-stories" class="mt-1 text-3xl font-bold text-indigo-600">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-lg p-6">
+                            <p class="text-sm font-medium text-gray-500">Stories In Progress</p>
+                            <p id="kpi-in-progress" class="mt-1 text-3xl font-bold text-orange-500">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-lg p-6">
+                            <p class="text-sm font-medium text-gray-500">Stories Completed</p>
+                            <p id="kpi-completed" class="mt-1 text-3xl font-bold text-green-600">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl shadow-lg p-6">
+                            <p class="text-sm font-medium text-gray-500">Open Risks</p>
+                            <p id="kpi-open-risks" class="mt-1 text-3xl font-bold text-red-600">0</p>
+                        </div>
+                    </div>
+                    
+                    <section class="bg-white rounded-2xl shadow-lg p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h2 class="text-xl font-semibold mb-4 text-gray-700">Testing Pyramid</h2>
+                            <div class="w-full h-80">
+                                <canvas id="testingPyramidChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-semibold mb-4 text-gray-700">Story Status Overview</h2>
+                            <div class="w-full h-80 flex items-center justify-center">
+                                <canvas id="storyStatusChart" class="max-h-64"></canvas>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <section class="bg-white rounded-2xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4 text-gray-700">Activity Feed</h2>
+                        <ul id="activity-feed" class="space-y-2 text-sm text-gray-600">
+                        </ul>
+                    </section>
+                </div>
+                
+                <div id="view-mystories" class="view hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700">My Stories</h2>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="table-mystories" class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyId">Story ID</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyName">Story Name</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="assignee">Assignee</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Test Cases</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scripts</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pipeline Status</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manual Execution</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Defects</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comments</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-entrepreneurship" class="view hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700">Entrepreneurship Service</h2>
+                        <button id="add-story-entrepreneurship" class="bg-indigo-600 text-white rounded-lg px-4 py-2 font-medium transition-colors duration-200 hover:bg-indigo-700">Add Story</button>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="table-entrepreneurship" class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyId">Story ID</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyName">Story Name</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="assignee">Assignee</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Test Cases</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scripts</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pipeline Status</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manual Execution</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Defects</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comments</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-goldenhandshake" class="view hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700">Golden Handshake Service</h2>
+                        <button id="add-story-goldenhandshake" class="bg-indigo-600 text-white rounded-lg px-4 py-2 font-medium transition-colors duration-200 hover:bg-indigo-700">Add Story</button>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="table-goldenhandshake" class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyId">Story ID</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="storyName">Story Name</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" data-sort-by="assignee">Assignee</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Test Cases</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scripts</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pipeline Status</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manual Execution</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Defects</th>
+                                        <th class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comments</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="view-risks" class="view hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700">Risk Log</h2>
+                        <button id="add-risk" class="bg-indigo-600 text-white rounded-lg px-4 py-2 font-medium transition-colors duration-200 hover:bg-indigo-700">Add Risk</button>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table id="table-risks" class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk ID</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Severity</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="story-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/2 lg:w-1/3 shadow-lg rounded-2xl bg-white">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Add/Edit Story</h3>
+            <form id="story-form" class="space-y-4">
+                <div>
+                    <label for="story-id" class="block text-sm font-medium text-gray-700">Story ID</label>
+                    <input type="text" id="story-id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="story-name" class="block text-sm font-medium text-gray-700">Story Name</label>
+                    <input type="text" id="story-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="story-assignee" class="block text-sm font-medium text-gray-700">Assignee</label>
+                    <input type="text" id="story-assignee" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                </div>
+                <h4 class="text-md font-medium text-gray-700">Test Cases</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="test-case-manual" class="block text-sm font-medium text-gray-700">Manual</label>
+                        <input type="number" id="test-case-manual" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                    <div>
+                        <label for="test-case-selenium" class="block text-sm font-medium text-gray-700">Selenium</label>
+                        <input type="number" id="test-case-selenium" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                    <div>
+                        <label for="test-case-integration" class="block text-sm font-medium text-gray-700">Integration</label>
+                        <input type="number" id="test-case-integration" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                    <div>
+                        <label for="test-case-unit" class="block text-sm font-medium text-gray-700">Unit</label>
+                        <input type="number" id="test-case-unit" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                </div>
+                <h4 class="text-md font-medium text-gray-700">Scripts</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="script-selenium" class="block text-sm font-medium text-gray-700">Selenium Automation</label>
+                        <input type="number" id="script-selenium" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                    <div>
+                        <label for="script-restassured" class="block text-sm font-medium text-gray-700">Rest Assured</label>
+                        <input type="number" id="script-restassured" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" value="0" min="0">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="pipeline-merge" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="pipeline-merge" class="text-sm font-medium text-gray-700">Pipeline Merge</label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="pipeline-run" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="pipeline-run" class="text-sm font-medium text-gray-700">Pipeline Run</label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="manual-execution" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="manual-execution" class="text-sm font-medium text-gray-700">Manual Execution</label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="review-dev" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="review-dev" class="text-sm font-medium text-gray-700">Review with Dev</label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="defect-progress" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="defect-progress" class="text-sm font-medium text-gray-700">Defects In Progress</label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="defect-done" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                        <label for="defect-done" class="text-sm font-medium text-gray-700">Defects Done</label>
+                    </div>
+                </div>
+                <div>
+                    <label for="story-comments" class="block text-sm font-medium text-gray-700">Comments</label>
+                    <textarea id="story-comments" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" id="close-story-modal" class="px-4 py-2 text-sm font-medium text-gray-700 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors duration-200">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition-colors duration-200">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="risk-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/2 lg:w-1/3 shadow-lg rounded-2xl bg-white">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Add/Edit Risk</h3>
+            <form id="risk-form" class="space-y-4">
+                <div>
+                    <label for="risk-description" class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea id="risk-description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required></textarea>
+                </div>
+                <div>
+                    <label for="risk-owner" class="block text-sm font-medium text-gray-700">Owner</label>
+                    <input type="text" id="risk-owner" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                </div>
+                <div>
+                    <label for="risk-severity" class="block text-sm font-medium text-gray-700">Severity</label>
+                    <select id="risk-severity" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="risk-status" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select id="risk-status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" required>
+                        <option value="Open">Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" id="close-risk-modal" class="px-4 py-2 text-sm font-medium text-gray-700 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors duration-200">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition-colors duration-200">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-1/3 shadow-lg rounded-2xl bg-white text-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Are you sure?</h3>
+            <p class="mt-2 text-sm text-gray-500">This action cannot be undone.</p>
+            <div class="mt-4 flex justify-center space-x-4">
+                <button id="confirm-cancel" class="px-4 py-2 text-sm font-medium text-gray-700 rounded-md border border-gray-300 hover:bg-gray-50">Cancel</button>
+                <button id="confirm-delete" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+
+        let db;
+        let auth;
+        let currentUserId = null;
+        let currentUserName = '';
+        let unsubscribeStories = null;
+        let unsubscribeRisks = null;
+        let unsubscribeActivity = null;
+        let allStories = [];
+        let allRisks = [];
+        let storyToEditId = null;
+        let storyToEditService = null;
+        let riskToDeleteId = null;
+        let storiesSortOrder = {};
+
+        const navButtons = document.querySelectorAll('.nav-button');
+        const views = document.querySelectorAll('.view');
+        const loadingScreen = document.getElementById('loading');
+        const content = document.getElementById('content');
+        const userInfo = document.getElementById('user-info');
+        const storyModal = document.getElementById('story-modal');
+        const storyForm = document.getElementById('story-form');
+        const closeStoryModalBtn = document.getElementById('close-story-modal');
+        const riskModal = document.getElementById('risk-modal');
+        const riskForm = document.getElementById('risk-form');
+        const closeRiskModalBtn = document.getElementById('close-risk-modal');
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const confirmCancelBtn = document.getElementById('confirm-cancel');
+        const addStoryEntBtn = document.getElementById('add-story-entrepreneurship');
+        const addStoryGHSBtn = document.getElementById('add-story-goldenhandshake');
+        const addRiskBtn = document.getElementById('add-risk');
+        const defectInProgressCheckbox = document.getElementById('defect-progress');
+        const defectDoneCheckbox = document.getElementById('defect-done');
+        const storyTableHeaders = document.querySelectorAll('#table-entrepreneurship th, #table-goldenhandshake th, #table-mystories th');
+        const activityFeedList = document.getElementById('activity-feed');
+        const exportStoriesBtn = document.getElementById('export-stories-btn');
+        const exportRisksBtn = document.getElementById('export-risks-btn');
+
+        defectInProgressCheckbox.addEventListener('change', () => {
+            if (defectInProgressCheckbox.checked) {
+                defectDoneCheckbox.checked = false;
+            }
+        });
+
+        defectDoneCheckbox.addEventListener('change', () => {
+            if (defectDoneCheckbox.checked) {
+                defectInProgressCheckbox.checked = false;
+            }
+        });
+
+        function showView(viewId) {
+            views.forEach(view => view.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            navButtons.forEach(btn => btn.classList.remove('bg-indigo-500', 'text-white', 'hover:bg-indigo-600'));
+            navButtons.forEach(btn => btn.classList.add('text-gray-600', 'hover:bg-gray-100'));
+            document.getElementById('nav-' + viewId.replace('view-', '')).classList.remove('text-gray-600', 'hover:bg-gray-100');
+            document.getElementById('nav-' + viewId.replace('view-', '')).classList.add('bg-indigo-500', 'text-white', 'hover:bg-indigo-600');
+            if (viewId === 'view-mystories') {
+                updateMyStoriesTable();
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        currentUserName = user.email || `Anonymous User`;
+                        userInfo.textContent = user.email ? `Logged in as: ${user.email}` : `User ID: ${currentUserId.substring(0, 8)}...`;
+                        loadingScreen.classList.add('hidden');
+                        content.classList.remove('hidden');
+                        showView('view-dashboard');
+                        startRealtimeListeners();
+                    } else {
+                        try {
+                            if (typeof __initial_auth_token !== 'undefined') {
+                                await signInWithCustomToken(auth, __initial_auth_token);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch (error) {
+                            console.error("Authentication failed:", error);
+                            loadingScreen.textContent = "Authentication failed. Please try again.";
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                loadingScreen.textContent = "Error initializing Firebase. Please check the configuration.";
+            }
+        }
+
+        function startRealtimeListeners() {
+            if (unsubscribeStories) unsubscribeStories();
+            if (unsubscribeRisks) unsubscribeRisks();
+            if (unsubscribeActivity) unsubscribeActivity();
+
+            const storiesRef = collection(db, `/artifacts/${appId}/public/data/stories`);
+            unsubscribeStories = onSnapshot(storiesRef, (snapshot) => {
+                allStories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                updateDashboard(allStories);
+                updateServiceTables(allStories);
+            });
+
+            const risksRef = collection(db, `/artifacts/${appId}/public/data/risks`);
+            unsubscribeRisks = onSnapshot(risksRef, (snapshot) => {
+                allRisks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                updateRiskTable(allRisks);
+            });
+
+            const activityRef = collection(db, `/artifacts/${appId}/public/data/activity`);
+            unsubscribeActivity = onSnapshot(activityRef, (snapshot) => {
+                const activities = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderActivityFeed(activities);
+            });
+        }
+
+        function updateDashboard(stories) {
+            const totalStories = stories.length;
+            const completedStories = stories.filter(s => s.status === 'Completed').length;
+            const inProgressStories = totalStories - completedStories;
+            
+            document.getElementById('kpi-total-stories').textContent = totalStories;
+            document.getElementById('kpi-in-progress').textContent = inProgressStories;
+            document.getElementById('kpi-completed').textContent = completedStories;
+            
+            const testingPyramidData = {
+                'Manual': 0,
+                'Selenium': 0,
+                'Integration': 0,
+                'Unit': 0
+            };
+
+            stories.forEach(story => {
+                testingPyramidData.Manual += parseInt(story.testCases.manual, 10) || 0;
+                testingPyramidData.Selenium += parseInt(story.testCases.selenium, 10) || 0;
+                testingPyramidData.Integration += parseInt(story.testCases.integration, 10) || 0;
+                testingPyramidData.Unit += parseInt(story.testCases.unit, 10) || 0;
+            });
+            
+            const pyramidLabels = Object.keys(testingPyramidData);
+            const pyramidData = Object.values(testingPyramidData);
+            
+            const pyramidCtx = document.getElementById('testingPyramidChart').getContext('2d');
+            
+            if (window.testingPyramidChartInstance) {
+                window.testingPyramidChartInstance.data.labels = pyramidLabels;
+                window.testingPyramidChartInstance.data.datasets[0].data = pyramidData;
+                window.testingPyramidChartInstance.update();
+            } else {
+                window.testingPyramidChartInstance = new Chart(pyramidCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: pyramidLabels,
+                        datasets: [{
+                            data: pyramidData,
+                            backgroundColor: ['rgba(54, 162, 235, 0.6)', 'rgba(255, 206, 86, 0.6)', 'rgba(75, 192, 192, 0.6)', 'rgba(153, 102, 255, 0.6)'],
+                            borderColor: ['rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            const statusCtx = document.getElementById('storyStatusChart').getContext('2d');
+            const statusLabels = ['Completed', 'In Progress', 'Not Started'];
+            const statusCounts = [
+                stories.filter(s => s.status === 'Completed').length,
+                stories.filter(s => s.status === 'In Progress').length,
+                stories.length - completedStories - inProgressStories
+            ];
+            
+            if (window.storyStatusChartInstance) {
+                window.storyStatusChartInstance.data.labels = statusLabels;
+                window.storyStatusChartInstance.data.datasets[0].data = statusCounts;
+                window.storyStatusChartInstance.update();
+            } else {
+                window.storyStatusChartInstance = new Chart(statusCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: statusLabels,
+                        datasets: [{
+                            data: statusCounts,
+                            backgroundColor: ['rgba(75, 192, 192, 0.6)', 'rgba(255, 159, 64, 0.6)', 'rgba(255, 99, 132, 0.6)'],
+                            borderColor: ['rgba(75, 192, 192, 1)', 'rgba(255, 159, 64, 1)', 'rgba(255, 99, 132, 1)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw}` } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateServiceTables(stories) {
+            const entrepreneurshipStories = stories.filter(s => s.service === 'Entrepreneurship');
+            const goldenHandshakeStories = stories.filter(s => s.service === 'Golden Handshake');
+            renderTable(entrepreneurshipStories, document.getElementById('table-entrepreneurship').querySelector('tbody'));
+            renderTable(goldenHandshakeStories, document.getElementById('table-goldenhandshake').querySelector('tbody'));
+            updateMyStoriesTable();
+        }
+
+        function updateMyStoriesTable() {
+            const myStories = allStories.filter(s => s.assignee === currentUserName);
+            renderTable(myStories, document.getElementById('table-mystories').querySelector('tbody'));
+        }
+
+        function sortTable(tableId, sortBy) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const stories = Array.from(tbody.querySelectorAll('tr'));
+            
+            const currentSortOrder = storiesSortOrder[sortBy] || 'asc';
+            const newSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+            storiesSortOrder[sortBy] = newSortOrder;
+
+            const sortedStories = stories.sort((a, b) => {
+                const aValue = a.querySelector(`td[data-sort-by="${sortBy}"]`)?.textContent || a.querySelector('td')?.textContent;
+                const bValue = b.querySelector(`td[data-sort-by="${sortBy}"]`)?.textContent || b.querySelector('td')?.textContent;
+                
+                if (!aValue || !bValue) return 0;
+                
+                if (newSortOrder === 'asc') {
+                    return aValue.localeCompare(bValue, undefined, { numeric: true });
+                } else {
+                    return bValue.localeCompare(aValue, undefined, { numeric: true });
+                }
+            });
+            
+            tbody.innerHTML = '';
+            sortedStories.forEach(row => tbody.appendChild(row));
+        }
+
+        function renderTable(stories, tbody) {
+            tbody.innerHTML = '';
+            stories.forEach(story => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                const defectStatus = story.defectDone ? 'Done✔' : (story.defectProgress ? 'In Progress✔' : 'Not Started❌');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${story.storyId}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${story.storyName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${story.assignee}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Manual: ${story.testCases.manual}, Sel: ${story.testCases.selenium}, Int: ${story.testCases.integration}, Unit: ${story.testCases.unit}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Sel: ${story.scripts.selenium}, RA: ${story.scripts.restassured}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${story.pipelineMerge ? 'Merge✔' : 'Merge❌'}, ${story.pipelineRun ? 'Run✔' : 'Run❌'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${story.manualExecution ? 'Done✔' : 'Not Started❌'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${defectStatus}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${story.comments || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button class="edit-btn text-indigo-600 hover:text-indigo-900 transition-colors duration-200" data-id="${story.id}" data-service="${story.service}">Edit</button>
+                        <button class="delete-btn text-red-600 hover:text-red-900 ml-4 transition-colors duration-200" data-id="${story.id}">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function updateRiskTable(risks) {
+            const openRisks = risks.filter(r => r.status === 'Open').length;
+            document.getElementById('kpi-open-risks').textContent = openRisks;
+            const tbody = document.getElementById('table-risks').querySelector('tbody');
+            tbody.innerHTML = '';
+            risks.forEach(risk => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${risk.id.substring(0, 8)}...</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${risk.description}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${risk.severity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${risk.owner}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${risk.status}</td>
+                    <td class="px-6 py-4 whitespace-now-2xl text-right text-sm font-medium">
+                        <button class="edit-risk-btn text-indigo-600 hover:text-indigo-900 transition-colors duration-200" data-id="${risk.id}">Edit</button>
+                        <button class="delete-risk-btn text-red-600 hover:text-red-900 ml-4 transition-colors duration-200" data-id="${risk.id}">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderActivityFeed(activities) {
+            activities.sort((a, b) => b.timestamp - a.timestamp);
+            activityFeedList.innerHTML = '';
+            activities.slice(0, 10).forEach(activity => {
+                const listItem = document.createElement('li');
+                listItem.className = 'p-2 bg-gray-50 rounded-lg';
+                const date = new Date(activity.timestamp);
+                const timeString = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                listItem.innerHTML = `<span class="font-semibold text-gray-900">${timeString}</span>: ${activity.message}`;
+                activityFeedList.appendChild(listItem);
+            });
+        }
+
+        function downloadCsv(data, filename) {
+            const blob = new Blob([data], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function exportStoriesToCsv() {
+            const headers = ["Story ID", "Story Name", "Assignee", "Service", "Manual Test Cases", "Selenium Test Cases", "Integration Test Cases", "Unit Test Cases", "Selenium Scripts", "Rest Assured Scripts", "Pipeline Merge", "Pipeline Run", "Manual Execution", "Review with Dev", "Defects In Progress", "Defects Done", "Comments", "Status"];
+            const rows = allStories.map(s => {
+                return [
+                    `"${s.storyId}"`,
+                    `"${s.storyName}"`,
+                    `"${s.assignee}"`,
+                    `"${s.service}"`,
+                    s.testCases.manual,
+                    s.testCases.selenium,
+                    s.testCases.integration,
+                    s.testCases.unit,
+                    s.scripts.selenium,
+                    s.scripts.restassured,
+                    s.pipelineMerge,
+                    s.pipelineRun,
+                    s.manualExecution,
+                    s.reviewDev,
+                    s.defectProgress,
+                    s.defectDone,
+                    `"${s.comments}"`,
+                    `"${s.status}"`
+                ].join(',');
+            });
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            downloadCsv(csvContent, 'stories.csv');
+        }
+
+        function exportRisksToCsv() {
+            const headers = ["Risk ID", "Description", "Severity", "Owner", "Status"];
+            const rows = allRisks.map(r => {
+                return [
+                    `"${r.id}"`,
+                    `"${r.description}"`,
+                    `"${r.severity}"`,
+                    `"${r.owner}"`,
+                    `"${r.status}"`
+                ].join(',');
+            });
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            downloadCsv(csvContent, 'risks.csv');
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                showView('view-' + button.id.replace('nav-', ''));
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            storyTableHeaders.forEach(header => {
+                header.addEventListener('click', (e) => {
+                    const sortBy = e.target.dataset.sortBy;
+                    if (sortBy) {
+                        const tableId = e.target.closest('table').id;
+                        sortTable(tableId, sortBy);
+                    }
+                });
+            });
+        });
+
+        exportStoriesBtn.addEventListener('click', exportStoriesToCsv);
+        exportRisksBtn.addEventListener('click', exportRisksToCsv);
+        addStoryEntBtn.addEventListener('click', () => showStoryModal('Entrepreneurship'));
+        addStoryGHSBtn.addEventListener('click', () => showStoryModal('Golden Handshake'));
+        addRiskBtn.addEventListener('click', showRiskModal);
+        closeStoryModalBtn.addEventListener('click', () => storyModal.classList.add('hidden'));
+        closeRiskModalBtn.addEventListener('click', () => riskModal.classList.add('hidden'));
+        confirmCancelBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
+
+        document.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('edit-btn')) {
+                const id = e.target.dataset.id;
+                const service = e.target.dataset.service;
+                storyToEditId = id;
+                storyToEditService = service;
+                const docRef = doc(db, `/artifacts/${appId}/public/data/stories/${id}`);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    document.getElementById('story-id').value = data.storyId;
+                    document.getElementById('story-name').value = data.storyName;
+                    document.getElementById('story-assignee').value = data.assignee;
+                    document.getElementById('test-case-manual').value = data.testCases.manual;
+                    document.getElementById('test-case-selenium').value = data.testCases.selenium;
+                    document.getElementById('test-case-integration').value = data.testCases.integration;
+                    document.getElementById('test-case-unit').value = data.testCases.unit;
+                    document.getElementById('script-selenium').value = data.scripts.selenium;
+                    document.getElementById('script-restassured').value = data.scripts.restassured;
+                    document.getElementById('pipeline-merge').checked = data.pipelineMerge;
+                    document.getElementById('pipeline-run').checked = data.pipelineRun;
+                    document.getElementById('manual-execution').checked = data.manualExecution;
+                    document.getElementById('review-dev').checked = data.reviewDev;
+                    defectInProgressCheckbox.checked = data.defectProgress;
+                    defectDoneCheckbox.checked = data.defectDone;
+                    document.getElementById('story-comments').value = data.comments || '';
+                    storyModal.classList.remove('hidden');
+                }
+            } else if (e.target.classList.contains('delete-btn')) {
+                riskToDeleteId = null;
+                storyToEditId = e.target.dataset.id;
+                confirmModal.classList.remove('hidden');
+            } else if (e.target.classList.contains('edit-risk-btn')) {
+                const id = e.target.dataset.id;
+                riskToDeleteId = id;
+                storyToEditId = null;
+                const docRef = doc(db, `/artifacts/${appId}/public/data/risks/${id}`);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    document.getElementById('risk-description').value = data.description;
+                    document.getElementById('risk-owner').value = data.owner;
+                    document.getElementById('risk-severity').value = data.severity;
+                    document.getElementById('risk-status').value = data.status;
+                    riskModal.classList.remove('hidden');
+                }
+            } else if (e.target.classList.contains('delete-risk-btn')) {
+                storyToEditId = null;
+                riskToDeleteId = e.target.dataset.id;
+                confirmModal.classList.remove('hidden');
+            }
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+            let message = '';
+            if (storyToEditId) {
+                const storyData = allStories.find(s => s.id === storyToEditId);
+                const docRef = doc(db, `/artifacts/${appId}/public/data/stories/${storyToEditId}`);
+                await deleteDoc(docRef);
+                message = `${currentUserName} deleted story: ${storyData.storyId} (${storyData.storyName})`;
+                storyToEditId = null;
+            } else if (riskToDeleteId) {
+                const riskData = allRisks.find(r => r.id === riskToDeleteId);
+                const docRef = doc(db, `/artifacts/${appId}/public/data/risks/${riskToDeleteId}`);
+                await deleteDoc(docRef);
+                message = `${currentUserName} deleted risk: ${riskData.description.substring(0, 20)}...`;
+                riskToDeleteId = null;
+            }
+            if (message) {
+                await addDoc(collection(db, `/artifacts/${appId}/public/data/activity`), {
+                    message,
+                    timestamp: Date.now()
+                });
+            }
+            confirmModal.classList.add('hidden');
+        });
+
+        storyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const storyIdValue = document.getElementById('story-id').value;
+            const isEditing = !!storyToEditId;
+            const originalStory = isEditing ? allStories.find(s => s.id === storyToEditId) : null;
+            const storyData = {
+                storyId: storyIdValue,
+                storyName: document.getElementById('story-name').value,
+                assignee: document.getElementById('story-assignee').value,
+                service: storyToEditService,
+                testCases: {
+                    manual: parseInt(document.getElementById('test-case-manual').value, 10),
+                    selenium: parseInt(document.getElementById('test-case-selenium').value, 10),
+                    integration: parseInt(document.getElementById('test-case-integration').value, 10),
+                    unit: parseInt(document.getElementById('test-case-unit').value, 10),
+                },
+                scripts: {
+                    selenium: parseInt(document.getElementById('script-selenium').value, 10),
+                    restassured: parseInt(document.getElementById('script-restassured').value, 10),
+                },
+                pipelineMerge: document.getElementById('pipeline-merge').checked,
+                pipelineRun: document.getElementById('pipeline-run').checked,
+                manualExecution: document.getElementById('manual-execution').checked,
+                reviewDev: document.getElementById('review-dev').checked,
+                defectProgress: document.getElementById('defect-progress').checked,
+                defectDone: document.getElementById('defect-done').checked,
+                comments: document.getElementById('story-comments').value,
+                status: 'In Progress'
+            };
+            
+            if (storyData.pipelineRun && storyData.manualExecution && storyData.defectDone) {
+                storyData.status = 'Completed';
+            } else if (storyData.pipelineRun && storyData.manualExecution && storyData.defectProgress) {
+                storyData.status = 'In Progress';
+            }
+            
+            const actionUser = auth.currentUser?.email || storyData.assignee;
+
+            let message = '';
+            try {
+                if (isEditing) {
+                    const docRef = doc(db, `/artifacts/${appId}/public/data/stories/${storyToEditId}`);
+                    await setDoc(docRef, storyData, { merge: true });
+                    message = `${actionUser} edited story: ${storyData.storyId} (${storyData.storyName})`;
+                } else {
+                    const docRef = await addDoc(collection(db, `/artifacts/${appId}/public/data/stories`), storyData);
+                    message = `${actionUser} added new story: ${storyData.storyId} (${storyData.storyName})`;
+                }
+            } catch (error) {
+                console.error("Error writing document:", error);
+            } finally {
+                if (message) {
+                    await addDoc(collection(db, `/artifacts/${appId}/public/data/activity`), {
+                        message,
+                        timestamp: Date.now()
+                    });
+                }
+                storyModal.classList.add('hidden');
+                storyForm.reset();
+                storyToEditId = null;
+                storyToEditService = null;
+            }
+        });
+
+        riskForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const isEditing = !!riskToDeleteId;
+            const riskData = {
+                description: document.getElementById('risk-description').value,
+                owner: document.getElementById('risk-owner').value,
+                severity: document.getElementById('risk-severity').value,
+                status: document.getElementById('risk-status').value,
+            };
+
+            const actionUser = auth.currentUser?.email || `Anonymous User`;
+            let message = '';
+            try {
+                if (isEditing) {
+                    const docRef = doc(db, `/artifacts/${appId}/public/data/risks/${riskToDeleteId}`);
+                    await setDoc(docRef, riskData, { merge: true });
+                    message = `${actionUser} updated risk: ${riskData.description.substring(0, 20)}...`;
+                } else {
+                    const docRef = await addDoc(collection(db, `/artifacts/${appId}/public/data/risks`), riskData);
+                    message = `${actionUser} added new risk: ${riskData.description.substring(0, 20)}...`;
+                }
+            } catch (error) {
+                console.error("Error writing document:", error);
+            } finally {
+                if (message) {
+                    await addDoc(collection(db, `/artifacts/${appId}/public/data/activity`), {
+                        message,
+                        timestamp: Date.now()
+                    });
+                }
+                riskModal.classList.add('hidden');
+                riskForm.reset();
+                riskToDeleteId = null;
+            }
+        });
+        
+        function showStoryModal(service) {
+            storyToEditId = null;
+            storyToEditService = service;
+            document.getElementById('story-form').reset();
+            storyModal.classList.remove('hidden');
+            document.getElementById('story-id').focus();
+        }
+
+        function showRiskModal() {
+            riskToDeleteId = null;
+            document.getElementById('risk-form').reset();
+            riskModal.classList.remove('hidden');
+            document.getElementById('risk-description').focus();
+        }
+        
+        initFirebase();
+    </script>
+</body>
+</html>
