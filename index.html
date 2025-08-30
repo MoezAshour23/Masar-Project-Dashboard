@@ -330,8 +330,20 @@
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // IMPORTANT: Replace this entire firebaseConfig object with the one you copied from your Firebase project.
+        // It must contain your unique API key, project ID, and other details.
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        // This is a placeholder for the app ID in the original environment.
+        // It's still needed to build the public collection path.
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
 
         let db;
         let auth;
@@ -403,8 +415,8 @@
                 onAuthStateChanged(auth, async (user) => {
                     if (user) {
                         currentUserId = user.uid;
-                        currentUserName = user.email || `Anonymous User`;
-                        userInfo.textContent = user.email ? `Logged in as: ${user.email}` : `User ID: ${currentUserId.substring(0, 8)}...`;
+                        currentUserName = `Anonymous User: ${currentUserId.substring(0, 8)}`;
+                        userInfo.textContent = `User ID: ${currentUserId.substring(0, 8)}...`;
                         loadingScreen.classList.add('hidden');
                         content.classList.remove('hidden');
                         showView('view-dashboard');
@@ -838,7 +850,7 @@
                 storyData.status = 'In Progress';
             }
             
-            const actionUser = auth.currentUser?.email || storyData.assignee;
+            const actionUser = currentUserName;
 
             let message = '';
             try {
@@ -876,7 +888,7 @@
                 status: document.getElementById('risk-status').value,
             };
 
-            const actionUser = auth.currentUser?.email || `Anonymous User`;
+            const actionUser = currentUserName;
             let message = '';
             try {
                 if (isEditing) {
